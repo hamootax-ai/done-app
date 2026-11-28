@@ -6,3 +6,4 @@ out/
 __pycache__/
 SPEC_from_Ahmad_*.md
 mockup_*.png
+ADD_CI_LINK.txt
