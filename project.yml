@@ -1,0 +1,52 @@
+# XcodeGen spec: the CI runner turns this into Done.xcodeproj (no Mac or Xcode needed on Windows).
+name: Done
+options:
+  bundleIdPrefix: com.hamootax
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Done:
+    type: application
+    platform: iOS
+    sources: [Done]
+    info:
+      path: Done/Info.plist
+      properties:
+        CFBundleDisplayName: Done.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSAlarmKitUsageDescription: Done. rings a real alarm at the times you choose, even in Silent mode.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        # NEVER change this: the bundle ID is what keeps reminders + history across refreshes and updates.
+        PRODUCT_BUNDLE_IDENTIFIER: com.hamootax.done
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  DoneTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [DoneTests]
+    dependencies:
+      - target: Done
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.hamootax.done.tests
+schemes:
+  Done:
+    build:
+      targets:
+        Done: all
+        DoneTests: [test]
+    test:
+      targets: [DoneTests]
