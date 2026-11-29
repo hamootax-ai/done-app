@@ -5,6 +5,7 @@ Uses the credential git already stores for github.com; the token is never printe
   python tools/gh.py wait [run_id]     -> poll the newest (or given) run until it finishes
   python tools/gh.py log <run_id>      -> print failed-step logs of a run
   python tools/gh.py release           -> latest release + assets
+  python tools/gh.py artifact <run_id> <dir> -> download + unzip the screenshots artifact
 """
 import io, subprocess, sys, time, zipfile
 import certifi, requests
@@ -66,6 +67,16 @@ def log(run_id):
             print("\n".join(errs[:60]) or "\n".join(lines[-80:]))
 
 
+def artifact(run_id, dest, prefix="screenshots"):
+    """Download + unzip the run's artifact whose name starts with prefix into dest."""
+    for a in api("GET", f"/repos/{OWNER}/{REPO}/actions/runs/{run_id}/artifacts").json()["artifacts"]:
+        if a["name"].startswith(prefix):
+            z = zipfile.ZipFile(io.BytesIO(api("GET", a["archive_download_url"]).content))
+            z.extractall(dest)
+            print("
+".join(z.namelist()))
+
+
 def release():
     r = api("GET", f"/repos/{OWNER}/{REPO}/releases/latest").json()
     print(r.get("html_url"))
@@ -75,4 +86,4 @@ def release():
 
 if __name__ == "__main__":
     cmd, *a = sys.argv[1:]
-    {"create": create, "runs": runs, "wait": wait, "log": log, "release": release}[cmd](*a)
+    {"create": create, "runs": runs, "wait": wait, "log": log, "release": release, "artifact": artifact}[cmd](*a)

@@ -45,6 +45,9 @@ struct SettingsView: View {
                     }
                     Button {
                         Task {
+                            #if DEBUG
+                            if Demo.isOn { await Engine.shared.demoCheckIn(in: 12); return }
+                            #endif
                             await NotificationService.sendTestCheckIn(in: 5)
                             message = "A check-in arrives in 5 seconds. Lock your iPhone, then press and hold it to see the buttons."
                         }

@@ -67,3 +67,36 @@ jobs:
           body: "Unsigned build from ${{ github.sha }}. Install with Sideloadly (see docs/INSTALL.md)."
           files: out/Done.ipa
           make_latest: true
+
+  screenshots:
+    # Real simulator screenshots of the DEBUG app with demo data (never shipped in the .ipa).
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode + generate project
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          brew install xcodegen
+          xcodegen generate
+      - name: Boot iPhone 14 Pro Max on the newest iOS runtime
+        run: |
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']]; r.sort(key=lambda x: [int(p) for p in x['version'].split('.')]); print(r[-1]['identifier'])")
+          echo "runtime $RUNTIME"
+          UDID=$(xcrun simctl create Shots com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$RUNTIME" || xcrun simctl create Shots com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max "$RUNTIME")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl status_bar "$UDID" override --time "10:09" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
+      - name: Screenshot tour (UI test)
+        run: |
+          TEST_RUNNER_SHOTS_DIR="$PWD/shots" xcodebuild test -project Done.xcodeproj -scheme Screenshots             -destination "id=$UDID" -derivedDataPath build/shots -resultBundlePath shots.xcresult             | grep -E "Test Case|error:|TEST (SUCCEEDED|FAILED)" || echo "UI tour had failures; uploading what exists"
+          xcrun xcresulttool export attachments --path shots.xcresult --output-path shots/attachments || true
+          ls -la shots shots/attachments || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ github.run_number }}
+          path: shots/
+          retention-days: 30

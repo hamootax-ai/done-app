@@ -67,7 +67,7 @@ enum NotificationService {
         content.title = o.title
         content.subtitle = "Quick check-in"
         let time = o.scheduledAt.formatted(date: .omitted, time: .shortened)
-        content.body = o.detail.isEmpty ? "Done yet? Scheduled at \(time)." : "Done yet? \(o.detail) · scheduled at \(time)."
+        content.body = "\(question(for: o)) Scheduled at \(time)."
         content.sound = .default
         content.categoryIdentifier = category
         content.threadIdentifier = o.id.uuidString
@@ -77,6 +77,16 @@ enum NotificationService {
         return UNNotificationRequest(identifier: "\(prefix)\(o.id.uuidString).\(Int(date.timeIntervalSince1970))",
                                      content: content,
                                      trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
+    }
+
+    /// "Did you take your 2 capsules?" / "Did you drink your 8 glasses?" / "Did you do it?"
+    static func question(for o: Occurrence) -> String {
+        guard !o.detail.isEmpty else { return "Did you do it?" }
+        let unit = o.detail.lowercased()
+        let drinks = ["glass", "ml"].contains(where: { unit.contains($0) })
+        let takes = ["capsule", "tablet", "pill", "scoop"].contains(where: { unit.contains($0) })
+        let verb = drinks ? "drink" : takes ? "take" : "do"
+        return "Did you \(verb) your \(o.detail)?"
     }
 
     /// Settings test: a check-in with the 4 actions in a few seconds, not tied to any reminder.

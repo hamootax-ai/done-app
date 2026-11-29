@@ -10,7 +10,13 @@ struct DoneApp: App {
     var body: some Scene {
         WindowGroup {
             TodayView()
-                .task { await Engine.shared.requestPermissions() }
+                .demoAppearance()
+                .task {
+                    #if DEBUG
+                    await Engine.shared.seedDemoIfNeeded()
+                    #endif
+                    await Engine.shared.requestPermissions()
+                }
         }
         .modelContainer(Engine.shared.container)
         .onChange(of: scenePhase) { _, phase in
