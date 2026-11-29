@@ -43,8 +43,10 @@ extension Engine {
     func demoCheckIn(in seconds: TimeInterval) async {
         guard let o = demoOccurrence("Ashwagandha") else { return }
         let real = NotificationService.request(for: o, at: Date().addingTimeInterval(seconds))
+        // Interval trigger: the screenshot test fakes the app's TZ, and a calendar trigger would be read in the system TZ.
         try? await UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: "demo.checkin", content: real.content, trigger: real.trigger))
+            UNNotificationRequest(identifier: "demo.checkin", content: real.content,
+                                  trigger: UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)))
     }
 
     private func demoOccurrence(_ title: String) -> Occurrence? {
