@@ -73,8 +73,7 @@ def artifact(run_id, dest, prefix="screenshots"):
         if a["name"].startswith(prefix):
             z = zipfile.ZipFile(io.BytesIO(api("GET", a["archive_download_url"]).content))
             z.extractall(dest)
-            print("
-".join(z.namelist()))
+            print(*z.namelist(), sep=chr(10))
 
 
 def release():
