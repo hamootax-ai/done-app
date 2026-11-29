@@ -36,7 +36,7 @@ jobs:
         run: |
           xcodebuild test -project Done.xcodeproj -scheme Done \
             -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' \
-            -derivedDataPath build/test -quiet
+            -derivedDataPath build/test | grep -E 'Test Case|Executed|error:|TEST (SUCCEEDED|FAILED)'
 
       - name: Build unsigned device app
         run: |

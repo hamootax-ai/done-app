@@ -201,7 +201,8 @@ struct ReminderRow: View {
         case .snoozed:
             if let until = occurrence.snoozedUntil { return "Snoozed until \(until.formatted(date: .omitted, time: .shortened))" }
             return "Snoozed"
-        case .awaiting, .upcoming where overdue: return "Awaiting confirmation"
+        case .awaiting: return "Awaiting confirmation"
+        case .upcoming where overdue: return "Awaiting confirmation"
         default: return nil
         }
     }
