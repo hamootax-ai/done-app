@@ -1,7 +1,8 @@
-#if DEBUG
 import SwiftUI
 import SwiftData
 import UserNotifications
+
+#if DEBUG
 
 /// DEBUG-only screenshot support (CI simulator). Compiled out of the Release .ipa.
 enum Demo {
