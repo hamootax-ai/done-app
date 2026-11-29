@@ -1,34 +1,33 @@
 # Done.: where we stopped
 
-**2026-11-29 ~02:00 Jordan, Claude, Phase 1.**
+**2026-11-29 ~13:20 Jordan, Claude. Phase 1 done; waiting for the first install on the iPhone.**
 
-Repo: https://github.com/hamootax-ai/done-app (public, code only; SPEC and mockups are kept local via .gitignore).
+- Repo: https://github.com/hamootax-ai/done-app (public, code only; SPEC and mockups are kept local via .gitignore).
+- CI: green on macos-26 / Xcode 26.6. Unit tests run on the iPhone 17 Pro Max simulator, then the unsigned .ipa is
+  uploaded as an artifact and a release asset.
+- Stable link: https://github.com/hamootax-ai/done-app/releases/latest/download/Done.ipa
+- The git credential now has the `workflow` scope (GCM re-login on Nov 29).
+- Tooling:
+  - `python tools/gh.py runs | wait <id> | log <id> | release`
+  - Note: a foreground wait longer than 3 minutes gets backgrounded, so run waits with `run_in_background`.
 
-## Done
-- Research: docs/RESEARCH_FREE_SIGNING.md.
-  - Verdict: AlarmKit needs only the Info.plist key, no entitlement, so it should work with free signing.
-  - Time Sensitive notifications are paid-only, so check-ins are normal notifications.
-- Architecture: docs/ARCHITECTURE.md. Install guide (English): docs/INSTALL.md.
-- First build code, pushed:
-  - SwiftData models (Reminder, Occurrence + state machine) and Engine (rolling horizon, reconcile, actions, undo).
-  - FollowUpPlanner + 6 unit tests.
-  - AlarmKit service (fixed alarm per occurrence, Stop = acknowledged, Done = completed), and notifications with the 4 actions.
-  - Today screen (mockup style), Add sheet with templates, Settings (permissions, Test alarm, Test check-in, Full test).
-  - App icon.
+## Phase 1 contents
+- Docs: research + verdict (docs/RESEARCH_FREE_SIGNING.md), architecture (docs/ARCHITECTURE.md),
+  install guide (docs/INSTALL.md, English, tiny steps).
+- App:
+  - SwiftData Reminder/Occurrence + state machine, and Engine (2-day rolling horizon, reconcile ≤60 notifications, fixed IDs, undo).
+  - AlarmKit: a fixed alarm per occurrence, Stop = acknowledged, Done = completed.
+  - Check-in notifications with 4 actions.
+  - Today screen, Add sheet with templates, Settings (permissions, Test alarm, Test check-in, Full test).
+  - FollowUpPlanner with 6 tests.
 
-## Blocked: CI workflow not on GitHub yet
-- The git credential on this PC has only the `repo` scope. GitHub refuses workflow files without the `workflow` scope.
-- The file is ready locally: `.github/workflows/build.yml` (untracked).
-- Fix A (permanent): run `git credential-manager github login --username hamootax-ai --browser --force`;
-  Ahmad clicks Authorize in the browser. Check with `python tools/gh.py` (`/user` X-OAuth-Scopes should include `workflow`),
-  then commit + push the workflow.
-- Fix B (one-off): Ahmad opens the link in `ADD_CI_LINK.txt` (local only), which has the workflow pre-filled, and
-  clicks "Commit changes" twice. Then here: delete the local untracked copy and `git pull`.
+## Waiting for Ahmad
+- Install with docs/INSTALL.md, then Test alarm with the phone locked and Silent on.
+  If it rings, AlarmKit + free signing is proven on the device.
 
-## Next
-1. When the workflow is in: `python tools/gh.py wait` and `python tools/gh.py log <id>`, fix compile errors until green.
-   The code has **never been compiled yet**. Then `python tools/gh.py release` gives the IPA link
-   (stable: releases/latest/download/Done.ipa).
-2. Ahmad installs it (docs/INSTALL.md) and runs Test alarm in Silent mode. That is the AlarmKit + free signing proof.
-3. Phase 2: see the ARCHITECTURE.md backlog (tabs, edit/pause/delete, repeat rules, More options, export/import,
-   expiry warning, engine tests, screenshots for design review).
+## Next (Phase 2, after the install report)
+See the ARCHITECTURE.md backlog:
+- Tabs, edit/pause/delete, repeat rules, More options, loud follow-ups.
+- Export/import, signature-expiry warning.
+- Engine tests, UI tests, CI simulator screenshots for design review.
+- Physical-device checklist.
