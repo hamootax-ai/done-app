@@ -50,7 +50,8 @@ struct AddReminderView: View {
                         }
                     }
                     .scrollIndicators(.hidden)
-                    .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+                    .contentMargins(.horizontal, 16, for: .scrollContent)
+                    .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 10, trailing: 0))
 
                     HStack(spacing: Theme.Space.m) {
                         Image(systemName: symbol)

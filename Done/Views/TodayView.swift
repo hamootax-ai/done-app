@@ -201,9 +201,7 @@ struct ReminderRow: View {
         case .snoozed:
             if let until = occurrence.snoozedUntil { return "Snoozed until \(until.formatted(date: .omitted, time: .shortened))" }
             return "Snoozed"
-        case .awaiting: return "Awaiting confirmation"
-        case .upcoming where overdue: return "Awaiting confirmation"
-        default: return nil
+        default: return nil   // "Awaiting confirmation" is the section header; no need to repeat it
         }
     }
 

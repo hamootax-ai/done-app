@@ -41,6 +41,16 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    private func dismissKeyboardTip(_ app: XCUIApplication) {
+        let tip = app.buttons["Continue"]
+        if tip.waitForExistence(timeout: 2) { tip.tap(); sleep(1) }
+    }
+
+    private func dump(_ name: String, _ text: String) {
+        guard let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] else { return }
+        try? text.write(toFile: dir + "/" + name, atomically: true, encoding: .utf8)
+    }
+
     /// Taps "Allow" on the notification + alarm permission alerts if they show up.
     private func allowPermissions() {
         for _ in 0..<3 {
@@ -59,6 +69,7 @@ final class ScreenshotTests: XCTestCase {
 
         app.buttons["Add reminder"].tap()
         _ = app.navigationBars["New reminder"].waitForExistence(timeout: 5)
+        dismissKeyboardTip(app)
         shot("03-add-reminder")
         app.buttons["Supplement"].tap()
         app.typeText("Omega-3\n")
@@ -73,18 +84,35 @@ final class ScreenshotTests: XCTestCase {
         app.navigationBars["Settings"].buttons["Done"].tap()
 
         XCUIDevice.shared.press(.home)
-        let icon = springboard.icons["Done."]
-        for _ in 0..<4 where !(icon.exists && icon.isHittable) {
+        sleep(2)
+        // Shoot each home page (page 1 first); new apps land on a later page. Stop before the App Library.
+        for _ in 0..<3 { springboard.swipeRight(); usleep(400_000) }
+        for page in 1...3 {
+            shot("01-home-page-\(page)")
+            if springboard.icons["Done."].exists && springboard.icons["Done."].isHittable { break }
             springboard.swipeLeft()
             sleep(1)
         }
-        shot("01-home-screen-icon")
+        dump("springboard-after-home.txt", springboard.debugDescription)
 
-        let banner = springboard.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS 'Ashwagandha'")).firstMatch
+        let checkIn = NSPredicate(format: "label CONTAINS 'Ashwagandha'")
+        let banner = springboard.descendants(matching: .any).matching(checkIn).firstMatch
         if banner.waitForExistence(timeout: 20) {
             shot("06-checkin-banner")
             banner.press(forDuration: 1.2)
+            sleep(1)
+            shot("07-checkin-actions")
+            return
+        }
+        // Banner missed: open Notification Center, where delivered check-ins stay.
+        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.005))
+        top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7)))
+        sleep(2)
+        shot("06-notification-center")
+        dump("springboard-notification-center.txt", springboard.debugDescription)
+        let cell = springboard.descendants(matching: .any).matching(checkIn).firstMatch
+        if cell.waitForExistence(timeout: 5) {
+            cell.press(forDuration: 1.2)
             sleep(1)
             shot("07-checkin-actions")
         }
@@ -97,8 +125,13 @@ final class ScreenshotTests: XCTestCase {
         shot("08-today-dark")
         app.buttons["Add reminder"].tap()
         _ = app.navigationBars["New reminder"].waitForExistence(timeout: 5)
+        dismissKeyboardTip(app)
         app.buttons["Supplement"].tap()
         app.typeText("Omega-3\n")
         shot("09-add-reminder-dark")
+        app.buttons["Cancel"].tap()
+        app.buttons["Settings"].tap()
+        _ = app.navigationBars["Settings"].waitForExistence(timeout: 5)
+        shot("10-settings-dark")
     }
 }

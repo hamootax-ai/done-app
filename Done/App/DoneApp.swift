@@ -10,6 +10,7 @@ struct DoneApp: App {
     var body: some Scene {
         WindowGroup {
             TodayView()
+                .tint(Theme.sageDeep)
                 .demoAppearance()
                 .task {
                     #if DEBUG
